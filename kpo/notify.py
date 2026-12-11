@@ -22,6 +22,6 @@ def notify(db: DB, level: str, message: str, platform: str | None = None, settin
     if topic and level in conf.get("notify_on", []):
         try:
             httpx.post(f"https://ntfy.sh/{topic}", content=message.encode("utf-8"),
-                       headers={"Title": f"Kivilcim otomasyon: {level}"}, timeout=10)
+                       headers={"Title": f"Topluluk pazarlama otomasyonu: {level}"}, timeout=10)
         except Exception as exc:  # notification failure must never break a job
             log.warning("ntfy gönderilemedi: %s", exc)

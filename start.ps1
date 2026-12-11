@@ -1,4 +1,4 @@
-# Kıvılcım pazarlama otomasyonu: tek komutla kurulum + başlatma (Windows)
+# Topluluk pazarlama otomasyonu: tek komutla kurulum + başlatma (Windows)
 # Kullanım:  powershell -ExecutionPolicy Bypass -File start.ps1
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot

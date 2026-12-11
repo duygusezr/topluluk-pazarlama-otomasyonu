@@ -51,7 +51,7 @@ def create_app(ctx: pipeline.Context | None = None, admin_token: str | None = No
         if state["scheduler"]:
             state["scheduler"].shutdown()
 
-    app = FastAPI(title="Kıvılcım Pazarlama Otomasyonu", lifespan=lifespan)
+    app = FastAPI(title="Topluluk Pazarlama Otomasyonu", lifespan=lifespan)
 
     def auth(x_admin_token: str | None = Header(default=None), token: str | None = Query(default=None)):
         supplied = x_admin_token or token or ""

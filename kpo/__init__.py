@@ -1,1 +1,1 @@
-"""Kıvılcım pazarlama otomasyonu (kpo)."""
+"""Topluluk pazarlama otomasyonu (kpo)."""

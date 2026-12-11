@@ -1,4 +1,4 @@
-# Kıvılcım Pazarlama Otomasyonu: Kullanım Rehberi
+# Topluluk Pazarlama Otomasyonu: Kullanım Rehberi
 
 Topluluk bulan, grupları analiz edip A/B/C diye ayıran, her gruba özel metin hazırlayan, onayınızla (ya da kurallar izin veriyorsa otomatik olarak) paylaşan ve sonuçları takip eden yerel bir sistemdir. Harcama limiti kodda **0 TL** olarak sabittir.
 
