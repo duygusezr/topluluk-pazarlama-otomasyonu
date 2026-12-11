@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kıvılcım · Pazarlama Otomasyonu</title>
+<style>
+:root{
+  --bg:#0a0c10;--side:#0e1117;--card:#12161e;--card2:#171c26;--line:#222938;--line2:#2c3446;
+  --ink:#e8ebf2;--mut:#8a93a8;--dim:#5f6880;
+  --acc:#ff7a1a;--acc2:#ffb067;--ok:#35d07f;--warn:#f5b942;--bad:#ff5d5d;--blue:#5b9dff;
+  --r:12px;--sh:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.35)
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;font:14px/1.5 "Segoe UI Variable","Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+::selection{background:rgba(255,122,26,.35)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#262d3c;border-radius:8px;border:2px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+code{background:var(--card2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:12px}
+
+/* layout */
+#app{display:none;grid-template-columns:240px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),#ff4d1a);box-shadow:0 6px 18px rgba(255,122,26,.35);font-size:17px}
+.brand b{display:block;font-size:15px;letter-spacing:.2px}.brand small{color:var(--mut);font-size:11.5px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:9px;cursor:pointer;color:var(--mut);font:inherit;font-size:13.5px;transition:background .15s,color .15s}
+nav button i{font-style:normal;width:18px;text-align:center;opacity:.85}
+nav button:hover{background:var(--card);color:var(--ink)}
+nav button.on{background:linear-gradient(90deg,rgba(255,122,26,.16),rgba(255,122,26,.02));color:#fff;box-shadow:inset 2px 0 0 var(--acc)}
+nav button .cnt{margin-left:auto;background:var(--acc);color:#111;font-size:11px;font-weight:700;border-radius:99px;padding:0 7px;line-height:18px}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+#modepill{display:flex;flex-direction:column;gap:6px}
+#stop{background:rgba(255,93,93,.12);color:var(--bad);border:1px solid rgba(255,93,93,.45);border-radius:10px;padding:10px 14px;font-weight:700;letter-spacing:.4px;cursor:pointer;font:inherit;font-weight:700;transition:all .15s}
+#stop:hover{background:var(--bad);color:#fff}
+#stop.off{background:rgba(53,208,127,.12);color:var(--ok);border-color:rgba(53,208,127,.45)}
+#stop.off:hover{background:var(--ok);color:#06140c}
+.content{min-width:0}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:16px 28px;background:rgba(10,12,16,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar h1{margin:0;font-size:19px;font-weight:650;letter-spacing:.2px}
+.topbar .sub{color:var(--mut);font-size:12.5px}
+.spacer{flex:1}
+main{padding:24px 28px 48px;max-width:1400px}
+
+/* building blocks */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-ok{background:rgba(53,208,127,.1);color:var(--ok);border-color:rgba(53,208,127,.25)}
+.p-warn{background:rgba(245,185,66,.1);color:var(--warn);border-color:rgba(245,185,66,.25)}
+.p-bad{background:rgba(255,93,93,.1);color:var(--bad);border-color:rgba(255,93,93,.25)}
+.p-mut{background:rgba(138,147,168,.08);color:var(--mut);border-color:rgba(138,147,168,.2)}
+.p-blue{background:rgba(91,157,255,.1);color:var(--blue);border-color:rgba(91,157,255,.25)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.kpi{position:relative;overflow:hidden;transition:border-color .15s,transform .15s}
+.kpi:hover{border-color:var(--line2);transform:translateY(-1px)}
+.kpi b{display:block;font-size:28px;font-weight:650;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi small{color:var(--mut);font-size:12.5px}
+.kpi::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--acc),transparent);opacity:.55}
+h2{font-size:13px;margin:30px 0 12px;color:var(--mut);text-transform:uppercase;letter-spacing:1.1px;font-weight:650}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--card2);font-size:11.5px;color:var(--mut);font-weight:650;text-transform:uppercase;letter-spacing:.6px}
+tbody tr:hover td,tr:hover td{background:rgba(255,255,255,.015)}
+tr:last-child td{border-bottom:0}
+button.b{border:1px solid var(--line2);background:var(--card2);color:var(--ink);border-radius:9px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px;transition:all .15s}
+button.b:hover{border-color:#3a4459;background:#1d2330}
+button.pri{background:linear-gradient(135deg,var(--acc),#ff5a1a);border-color:transparent;color:#fff;font-weight:650;box-shadow:0 4px 14px rgba(255,122,26,.25)}
+button.pri:hover{filter:brightness(1.08);background:linear-gradient(135deg,var(--acc),#ff5a1a)}
+button.dan{color:var(--bad)}button.dan:hover{border-color:rgba(255,93,93,.5)}
+a.b{display:inline-block;border:1px solid var(--line2);background:var(--card2);border-radius:9px;padding:7px 12px;font-size:13px}
+input,select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:#0c0f15;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,122,26,.15)}
+input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px;vertical-align:middle}
+select option{background:var(--card)}
+textarea{width:100%;min-height:190px;line-height:1.55}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.post{display:grid;grid-template-columns:1fr 280px;gap:20px;margin-bottom:16px}
+.post .meta{color:var(--mut);font-size:12.5px;margin-top:6px}
+.post pre{white-space:pre-wrap;font:inherit;font-size:13.5px;line-height:1.6;background:#0c0f15;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.thumb{width:100%;max-height:180px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.muted{color:var(--mut)}
+.warnbox,.badbox{border-radius:10px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.warnbox{background:rgba(245,185,66,.07);border:1px solid rgba(245,185,66,.3);color:#f3d79a}
+.badbox{background:rgba(255,93,93,.07);border:1px solid rgba(255,93,93,.35);color:#ffb3b3}
+#login{max-width:440px;margin:12vh auto;padding:28px}
+#login h2{color:var(--ink);font-size:18px;text-transform:none;letter-spacing:0;margin-top:14px}
+.set{display:grid;grid-template-columns:300px 1fr;gap:14px 20px;align-items:center}
+.set label{color:var(--mut)}
+#toast{position:fixed;bottom:22px;right:22px;background:var(--card2);border:1px solid var(--line2);color:var(--ink);padding:12px 16px;border-radius:10px;display:none;max-width:440px;z-index:9;box-shadow:0 12px 32px rgba(0,0,0,.5);border-left:3px solid var(--acc)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.cal .d{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:100px;padding:8px;font-size:12px}
+.cal .d b{color:var(--mut);font-weight:600}
+.cal .ev{margin-top:6px;padding:5px 7px;border-radius:7px;background:var(--card2);border:1px solid var(--line)}
+.bar{height:8px;background:var(--acc);border-radius:4px}
+pre.card{color:var(--mut);font-size:12.5px;overflow:auto}
+.live{display:none;align-items:center;gap:10px;background:rgba(255,122,26,.12);border:1px solid rgba(255,122,26,.45);color:var(--ink);padding:8px 14px;border-radius:999px;margin-right:14px;font-size:13.5px;cursor:pointer;max-width:620px}
+.live .dot{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(255,122,26,.7);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,122,26,.7)}70%{box-shadow:0 0 0 10px rgba(255,122,26,0)}100%{box-shadow:0 0 0 0 rgba(255,122,26,0)}}
+.live b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.feed{display:flex;flex-direction:column;gap:2px}.feed .it{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--line)}
+.feed .ic{width:26px;text-align:center;font-size:16px}.feed .tm{color:var(--mut);font-size:12px;white-space:nowrap;margin-left:auto}
+.qbox{background:rgba(245,185,66,.08);border:1px solid rgba(245,185,66,.35);color:#f3d48a;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13px}
+.runbox{background:rgba(255,122,26,.1);border:1px solid rgba(255,122,26,.45);padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13px}
+.glink{margin:6px 0 2px;font-size:13px;word-break:break-all}.glink a{color:var(--acc2)}
+@media (max-width:900px){
+  #app{grid-template-columns:1fr}
+  aside{position:static;height:auto}
+  nav{flex-direction:row;flex-wrap:wrap}nav button{width:auto}
+  .post{grid-template-columns:1fr}.set{grid-template-columns:1fr}
+  .topbar,main{padding-left:16px;padding-right:16px}
+}
+</style>
+</head>
+<body>
+<div id="login" class="card" style="display:none">
+  <div class="logo">🔥</div>
+  <h2>Kıvılcım otomasyon paneli</h2>
+  <p class="muted">Masaüstündeki <b>Kıvılcım Panel</b> kısayoluyla açarsanız giriş kendiliğinden yapılır. Elle giriş için anahtar <code>data/admin_token.txt</code> dosyasında.</p>
+  <div class="row"><input id="tok" type="password" style="flex:1" placeholder="Yönetici anahtarı"><button class="b pri" onclick="login()">Giriş</button></div>
+</div>
+<div id="app">
+<aside>
+  <div class="brand"><div class="logo">🔥</div><div><b>Kıvılcım</b><small>Pazarlama otomasyonu</small></div></div>
+  <nav id="nav"></nav>
+  <div class="side-foot">
+    <div id="modepill"></div>
+    <button id="stop" onclick="toggleStop()">ACİL DURDUR</button>
+  </div>
+</aside>
+<div class="content">
+  <div class="topbar"><div><h1 id="ptitle">Genel bakış</h1><div class="sub" id="psub"></div></div><div class="spacer"></div><div class="live" id="live" onclick="go('dash')"><span class="dot"></span><span id="livetxt"></span></div><span id="clock" class="muted"></span></div>
+  <main id="view"></main>
+</div>
+</div>
+<div id="toast"></div>
+<script>
+const TABS=[["dash","Genel bakış","◧"],["ready","Paylaşıma uygun","➤"],["approvals","Onay merkezi","✓"],["mine","Onayladıklarım","☑"],["published","Paylaştıklarım","★"],["manual","Manuel kuyruk","☰"],["groups","Gruplar","◎"],["calendar","Takvim","▦"],["analytics","Analitik","↗"],["reports","Raporlar","▤"],["notifs","Bildirimler","◔"],["settings","Ayarlar","⚙"]];
+const SUBS={mine:"Onay verdiğiniz her gönderi: sırada mı, şu an mı paylaşılıyor, ne zaman çıkacak, sonucu ne oldu",dash:"Sistemin anlık durumu, her dakika yenilenir",published:"Yapılan paylaşımlar: nerede, ne zaman, hangi medya ve ölçülen etkileşim",ready:"Paylaşım yapılabilecek gruplar: bağlantısı, durumu ve sıradaki adım",approvals:"Resmî/belirsiz gruplar için onayınız gerekiyor",manual:"Otomatik paylaşılamayan platformlar: kopyala, paylaş, işaretle",groups:"Bulunan tüm topluluklar, puan ve kategoriler",calendar:"Geçmiş ve planlanmış paylaşımlar",analytics:"Ölçülen etkileşim ve öğrenilen tercihler",reports:"Günlük raporlar",notifs:"Güvenlik uyarıları, hatalar ve onay istekleri",settings:"Limitler, platformlar, zamanlama ve güvenlik"};
+let TOKEN=localStorage.getItem("kpo_token")||"",TAB=location.hash.slice(1)||"dash",S=null,DASH=null;
+const $=s=>document.querySelector(s),esc=s=>(s??"").toString().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=t=>t?new Date(t).toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"}):"—";
+function toast(m,ms){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",ms||4500)}
+async function api(path,opt={}){const r=await fetch(path,{...opt,headers:{"Content-Type":"application/json","X-Admin-Token":TOKEN,...(opt.headers||{})}});
+  if(r.status===401){showLogin();throw new Error("yetki")}const j=await r.json().catch(()=>({}));if(!r.ok){toast(j.detail||("Hata "+r.status));throw new Error(j.detail)}return j}
+const post=(p,b={})=>api(p,{method:"POST",body:JSON.stringify(b)});
+function showLogin(){$("#app").style.display="none";$("#login").style.display="block"}
+async function login(){TOKEN=$("#tok").value.trim();localStorage.setItem("kpo_token",TOKEN);await boot()}
+async function boot(){try{S=await api("/api/settings")}catch(e){return}$("#login").style.display="none";$("#app").style.display="grid";
+  $("#nav").innerHTML=TABS.map(([k,l,ic])=>`<button data-t="${k}" onclick="go('${k}')"><i>${ic}</i>${l}<span class="cnt" id="cnt-${k}" style="display:none"></span></button>`).join("");setInterval(()=>$("#clock").textContent=new Date().toLocaleString("tr-TR",{dateStyle:"medium",timeStyle:"short"}),1000);go(TAB)}
+function go(t){TAB=t;location.hash=t;const tb=TABS.find(x=>x[0]===t);if(tb){$("#ptitle").textContent=tb[1];$("#psub").textContent=SUBS[t]||""}document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));render()}
+async function refreshMode(){DASH=await api("/api/dashboard");S=await api("/api/settings");const m=DASH.mode;const setC=(k,n)=>{const e=$("#cnt-"+k);if(e){e.textContent=n;e.style.display=n?"":"none"}};setC("approvals",DASH.pending_approval);setC("mine",DASH.approved_waiting||0);setC("manual",DASH.manual_queue);setC("notifs",DASH.unread_notifications);
+  $("#modepill").innerHTML=(m.emergency_stop?'<span class="pill p-bad">DURDURULDU</span> ':"")+(m.dry_run?'<span class="pill p-blue">DENEME MODU (dry run)</span> ':'<span class="pill p-warn">GERÇEK PAYLAŞIM</span> ')+(m.auto_post_enabled?'<span class="pill p-warn">Otomatik paylaşım açık</span>':'<span class="pill p-mut">Otomatik paylaşım kapalı</span>');
+  const b=$("#stop");b.textContent=m.emergency_stop?"Durdurmayı kaldır":"ACİL DURDUR";b.className=m.emergency_stop?"off":""}
+async function toggleStop(){const on=!DASH.mode.emergency_stop;if(!on&&!confirm("Acil durdurma kaldırılsın mı?"))return;await post("/api/emergency_stop?on="+on);toast(on?"Tüm paylaşımlar durduruldu":"Durdurma kaldırıldı");render()}
+const st={pending_approval:["Onay bekliyor","p-warn"],approved:["Onaylandı, sırada","p-blue"],scheduled:["Zamanlandı","p-blue"],manual_queue:["Manuel paylaşılacak","p-mut"],published:["Paylaşıldı","p-ok"],dry_run:["Deneme (gönderilmedi)","p-blue"],rejected:["Reddedildi","p-mut"],failed:["Başarısız","p-bad"],blocked:["Engellendi","p-bad"],publishing:["Gönderiliyor","p-warn"],draft:["Taslak","p-mut"]};
+const pill=s=>{const[a,c]=st[s]||[s,"p-mut"];return`<span class="pill ${c}">${a}</span>`};
+const cat=c=>c?`<span class="pill ${c==="A"?"p-ok":c==="B"?"p-warn":"p-bad"}">${c}</span>`:"";
+async function render(){await refreshMode();const v=$("#view");v.innerHTML='<p class="muted">Yükleniyor…</p>';v.innerHTML=await (VIEWS[TAB]||VIEWS.dash)()}
+
+const PLAT_ICON={facebook:"📘",telegram:"✈️",linkedin:"💼",reddit:"👽",discord:"🎮"};
+function platPick(ps){const all=[...new Set(ps.map(p=>p.platform))].sort();let cur=window._pf??localStorage.getItem("kpo_pf")??"";if(cur&&!all.includes(cur))cur="";
+  const btn=(v,l,n)=>`<button class="b${cur===v?" pri":""}" onclick="window._pf='${v}';localStorage.setItem('kpo_pf','${v}');render()">${l} <span class="pill p-mut" style="margin-left:4px">${n}</span></button>`;
+  const bar=all.length>1||cur?`<div class="row" style="margin-bottom:12px;gap:6px">${btn("","Tümü",ps.length)}${all.map(x=>btn(x,`${PLAT_ICON[x]||""} ${x[0].toUpperCase()+x.slice(1)}`,ps.filter(p=>p.platform===x).length)).join("")}</div>`:"";
+  return{bar,list:cur?ps.filter(p=>p.platform===cur):ps}}
+const VIEWS={
+async mine(){const [ps,eta]=await Promise.all([api("/api/posts?status=approved,publishing,scheduled,published,failed,blocked,manual_queue"),api("/api/posts/eta").catch(()=>({}))]);
+  const pk=platPick(ps.filter(p=>p.approved_at)),mine=pk.list;
+  const live=mine.filter(p=>p.status==="publishing"),wait=mine.filter(p=>p.status==="approved"||p.status==="scheduled"),done=mine.filter(p=>!["publishing","approved","scheduled"].includes(p.status));
+  wait.sort((a,b)=>((eta[a.id]||{}).eta||"9")<((eta[b.id]||{}).eta||"9")?-1:1);done.sort((a,b)=>(b.published_at||b.updated_at||"")<(a.published_at||a.updated_at||"")?-1:1);
+  const when=e=>{if(!e)return"—";if(!e.eta)return`<span class="pill p-warn">saat verilemiyor</span><br><small class="muted">${esc(e.why)}</small>`;const d=new Date(e.eta),t=d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}),td=new Date().toDateString()===d.toDateString(),tm=new Date(Date.now()+864e5).toDateString()===d.toDateString();return`<b style="font-size:15px">${td?"bugün":tm?"yarın":d.toLocaleDateString("tr-TR",{day:"numeric",month:"short",weekday:"short"})} ${t}</b><br><small class="muted">tahmini</small>`};
+  const res=p=>p.status==="published"?(p.platform_message_id==="agent-pending"?'<span class="pill p-warn">yönetici onayında</span>':'<span class="pill p-ok">paylaşıldı</span>'):p.status==="manual_queue"?'<span class="pill p-mut">elle paylaşılacak</span>':'<span class="pill p-bad">paylaşılamadı</span>';
+  const grp=p=>`<b>${esc(p.group_name)}</b> <span class="pill p-mut">${esc(p.platform)}</span><br><a href="${esc(p.group_url||"#")}" target="_blank" rel="noopener" style="color:var(--acc2);font-size:12.5px;word-break:break-all">${esc(p.group_url||"")} ↗</a>`;
+  const txt=p=>`<details><summary style="cursor:pointer;color:var(--acc2)">📄 Ne paylaşılacak? <span class="muted">${esc((p.text||"").slice(0,40))}…</span></summary><pre style="white-space:pre-wrap;font-size:12.5px">${esc(p.text)}</pre><small class="muted">${esc(p.media_path?p.media_path.split(/[\\/]/).pop():"medya yok")}</small></details>`;
+  const ok=fmt;
+  return pk.bar+`<p class="muted">Burada yalnızca sizin onay verdiğiniz gönderiler var. Sıradakiler sınırlara uyarak kendiliğinden paylaşılır; bir şey yapmanıza gerek yok.</p>
+  ${live.length?`<h2>🔄 Şu an paylaşılıyor (${live.length})</h2><div class="card"><table><tr><th>Grup</th><th>Onay</th><th>Durum</th></tr>${live.map(p=>`<tr><td>${grp(p)}</td><td>${ok(p.approved_at)}</td><td><div class="runbox" style="margin:0">Ajan Chrome'da çalışıyor; üstteki turuncu şeritten adımları izleyin.</div></td></tr>`).join("")}</table></div>`:""}
+  <h2>⏳ Sırada (${wait.length})</h2><div class="card"><table><tr><th>Grup</th><th>Onay verdiğiniz an</th><th>Ne zaman paylaşılacak</th><th>Son bekleme nedeni</th><th>Metin</th></tr>${wait.map(p=>`<tr><td style="min-width:230px">${grp(p)}</td><td style="white-space:nowrap">${ok(p.approved_at)}</td><td style="white-space:nowrap">${when(eta[p.id])}</td><td class="muted" style="font-size:12.5px;max-width:220px">${esc(p.error||"—")}</td><td style="min-width:220px;max-width:320px">${txt(p)}</td></tr>`).join("")||'<tr><td colspan="5" class="muted">Sırada onaylı gönderi yok</td></tr>'}</table></div>
+  <h2>✔ Sonuçlananlar (${done.length})</h2><div class="card"><table><tr><th>Grup</th><th>Onay</th><th>Sonuç</th><th>Ne zaman</th><th>Açıklama</th><th></th></tr>${done.map(p=>`<tr><td style="min-width:230px">${grp(p)}</td><td style="white-space:nowrap">${ok(p.approved_at)}</td><td>${res(p)}</td><td style="white-space:nowrap">${ok(p.published_at||p.updated_at)}</td><td class="muted" style="font-size:12.5px;max-width:260px">${esc(p.error||"")}</td><td style="white-space:nowrap">${p.post_url?`<a class="b pri" href="${esc(p.post_url)}" target="_blank" rel="noopener" style="text-decoration:none">Gönderiyi aç ↗</a>`:p.status==="published"&&p.platform==="facebook"?`<a class="b" href="${esc((p.group_url||"").replace(/\/+$/,""))}/my_pending_content" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Bekleyen gönderimi aç ↗</a>`:""}</td></tr>`).join("")||'<tr><td colspan="6" class="muted">Henüz sonuçlanan yok</td></tr>'}</table></div>`},
+async published(){const withDry=!!window._pd;const pk=platPick(await api("/api/posts?status="+(withDry?"published,dry_run":"published"))),ps=pk.list;
+  const eng=await Promise.all(ps.map(p=>api(`/api/posts/${p.id}/history`).then(h=>h.engagement.slice(-1)[0]||null).catch(()=>null)));
+  const media=m=>m?(/\.(mp4|mov)$/i.test(m)?(/1080x1920|dikey|vertical|reels/i.test(m)?"🎬 dikey video":"🎞 yatay video"):"🖼 görsel"):"—";
+  const how=p=>p.status==="dry_run"?'<span class="pill p-blue">deneme</span>':p.platform_message_id==="agent-pending"?'<span class="pill p-warn">yönetici onayında</span>':p.platform_message_id&&p.platform_message_id.startsWith("agent")?'<span class="pill p-ok">Ajan paylaştı</span>':p.platform_message_id&&p.generator!=="manual"?'<span class="pill p-ok">otomatik</span>':'<span class="pill p-mut">elle</span>';
+  const plats=[...new Set(ps.map(p=>p.platform))];
+  return pk.bar+`<div class="row" style="margin-bottom:12px">${plats.map(p=>`<span class="pill p-mut">${p}: ${ps.filter(x=>x.platform===p&&x.status==="published").length}</span>`).join(" ")}<div class="spacer"></div><button class="b" onclick="checkLinks()">Bağlantıları ajan ile kontrol et</button><label><input type="checkbox" ${withDry?"checked":""} onchange="window._pd=this.checked;render()"> deneme paylaşımlarını da göster</label></div>
+  <div class="card"><table><tr><th>Tarih</th><th>Grup / yer</th><th>Platform</th><th>Nasıl</th><th>Medya</th><th>Etkileşim (ölçülen)</th><th>Metin</th><th></th></tr>
+  ${ps.map((p,i)=>{const e=eng[i];return`<tr><td style="white-space:nowrap">${fmt(p.published_at||"")}</td><td style="min-width:230px"><b>${esc(p.group_name)}</b><br><a href="${esc(p.group_url||"#")}" target="_blank" rel="noopener" style="color:var(--acc2);font-size:12.5px;word-break:break-all">${esc(p.group_url||"")} ↗</a></td>
+  <td>${esc(p.platform)}</td><td>${how(p)}</td><td style="white-space:nowrap">${media(p.media_path)}</td>
+  <td class="muted" style="white-space:nowrap">${e?`👁 ${e.views??"—"} · 👍 ${e.reactions??"—"} · 💬 ${e.replies??"—"}`:"ölçülemiyor"}</td>
+  <td style="min-width:260px;max-width:360px"><details><summary style="cursor:pointer;color:var(--acc2)">📄 Ne paylaştı? <span class="muted">${esc((p.text||"").slice(0,45))}…</span></summary>${p.media_path?(/\.(mp4|mov)$/i.test(p.media_path)?`<video class="thumb" style="max-width:300px;margin:8px 0" src="/api/media/file?token=${encodeURIComponent(TOKEN)}&path=${encodeURIComponent(p.media_path)}" controls preload="none"></video>`:`<img class="thumb" style="max-width:300px;margin:8px 0" src="/api/media/file?token=${encodeURIComponent(TOKEN)}&path=${encodeURIComponent(p.media_path)}">`):""}<pre style="white-space:pre-wrap;font-size:12.5px">${esc(p.text)}</pre></details></td>
+  <td style="white-space:nowrap">${p.post_url?`<a class="b pri" href="${esc(p.post_url)}" target="_blank" rel="noopener" style="text-decoration:none">Gönderiyi aç ↗</a>`:`<div class="muted" style="font-size:12px;margin-bottom:4px">${p.platform_message_id==="agent-pending"?"yönetici onaylayınca Ajan gönderinin bağlantısını bulur":"bağlantı yok"}</div>${p.platform==="facebook"&&p.platform_message_id==="agent-pending"&&/facebook\.com\/groups\//.test(p.group_url||"")?`<a class="b pri" href="${esc((p.group_url||"").replace(/\/+$/,""))}/my_pending_content" target="_blank" rel="noopener" style="text-decoration:none">Bekleyen gönderimi aç ↗</a> `:""}<a class="b" href="${esc(p.group_url||"#")}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Grupta gör ↗</a> <button class="b" onclick="addLink(${p.id})">Bağlantı ekle</button>`}</td></tr>`}).join("")||'<tr><td colspan="8" class="muted">Henüz paylaşım yok</td></tr>'}</table></div>
+  <p class="muted" style="font-size:12.5px">Etkileşim yalnızca platformun gerçekten ölçebildiği yerlerde (Telegram) gösterilir; Facebook ve diğerleri için tahmin yazılmaz.</p>`},
+async ready(){const rs=await api("/api/ready");const plats=[...new Set(rs.map(r=>r.platform))];const f=window._rf||"";const list=rs.filter(r=>!f||r.platform===f);
+  const st=r=>r.cooldown?'<span class="pill p-mut">yakın zamanda paylaşıldı</span>':r.post_status?pill(r.post_status):'<span class="pill p-ok">metin bekliyor</span>';
+  const media=r=>r.post_media?(/\.(mp4|mov)$/i.test(r.post_media)?(/1080x1920|dikey|vertical|reels/i.test(r.post_media)?"🎬 dikey video":"🎞 yatay video"):"🖼 görsel"):"—";
+  const act=r=>r.cooldown?(r.post_url?`<a class="b" href="${esc(r.post_url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Gönderiyi aç ↗</a>`:""):
+    r.post_id&&["pending_approval","approved"].includes(r.post_status)?`<button class="b pri" onclick="go('approvals')">Onay merkezine git</button>`:
+    r.post_id&&r.post_status==="manual_queue"?`<button class="b pri" onclick="go('manual')">Manuel kuyruğa git</button>`:
+    r.post_id&&["scheduled","publishing"].includes(r.post_status)?`<span class="muted">sırada: ${fmt(r.scheduled_for||"")}</span>`:
+    `<button class="b pri" onclick="draftFor(${r.id})">Metin hazırla</button>`;
+  return`<div class="row" style="margin-bottom:12px"><button class="b ${f?"":"pri"}" onclick="window._rf='';render()">Tümü (${rs.length})</button>${plats.map(p=>`<button class="b ${f===p?"pri":""}" onclick="window._rf='${p}';render()">${p} (${rs.filter(r=>r.platform===p).length})</button>`).join("")}</div>
+  <div class="card"><table><tr><th>Grup / paylaşılacak yer</th><th>Platform</th><th>Kat.</th><th>Puan</th><th>Üye</th><th>Yol</th><th>Medya</th><th>Durum</th><th></th></tr>
+  ${list.map(r=>`<tr><td style="min-width:260px"><b>${esc(r.name)}</b><br><a href="${esc(r.url||"#")}" target="_blank" rel="noopener" style="color:var(--acc2);font-size:12.5px;word-break:break-all">${esc(r.url||"bağlantı yok")} ↗</a></td>
+  <td>${esc(r.platform)}</td><td>${cat(r.category)}</td><td>${r.score??"?"}</td><td>${r.members??"?"}</td><td class="muted">${r.category==="B"?"onayla · ":""}${esc(r.route)}</td><td style="white-space:nowrap">${media(r)}</td><td style="white-space:nowrap">${st(r)}</td><td style="min-width:170px">${act(r)}</td></tr>`).join("")||'<tr><td colspan="9" class="muted">Uygun grup yok</td></tr>'}</table></div>`},
+async dash(){const d=DASH;let warn="";const [nots,runs,cal]=await Promise.all([api("/api/notifications"),api("/api/jobs/runs"),api("/api/calendar?days=1")]);
+  if(d.platform_state.length)warn+=d.platform_state.map(p=>`<div class="badbox"><b>${esc(p.platform)}</b> ${p.stopped?"DURDURULDU":"duraklatıldı ("+fmt(p.paused_until)+" kadar)"}: ${esc(p.reason)} <button class="b" onclick="resume('${p.platform}')">Yeniden başlat</button></div>`).join("");
+  const unconf=Object.entries(d.adapters).filter(([k,a])=>a.auto_post&&!a.configured).map(([k])=>k);
+  if(unconf.length)warn+=`<div class="warnbox"><b>${unconf.join(", ")}</b> bağlı değil: keşif ve gerçek paylaşım çalışmaz. Kurulum: KULLANIM.md › Telegram bağlantısı.</div>`;
+  if(d.llm_available===false)warn+=`<div class="warnbox">Ollama modeli bulunamadı: metinler şablon üreticisiyle yazılıyor.</div>`;
+  const k=(n,l,c="")=>`<div class="card kpi"><b style="color:${c}">${n}</b><small>${l}</small></div>`;
+  return warn+`<div class="grid">${k(d.groups_total,"Toplam grup")}${k(d.groups_new_today,"Bugün bulunan")}${k(d.categories.A||0,"A · paylaşıma uygun","var(--ok)")}${k(d.categories.B||0,"B · onay gerekli","var(--warn)")}${k(d.categories.C||0,"C · uygun değil","var(--bad)")}
+  ${k(d.pending_approval,"Onay bekleyen","var(--warn)")}${k(d.scheduled,"Sırada")}${k(d.manual_queue,"Manuel kuyruk")}${k(d.published_today,"Bugün paylaşılan")}${k(d.dry_run_today,"Bugün deneme")}${k(d.published_total,"Toplam paylaşım")}${k(d.failed,"Başarısız/engellenen","var(--bad)")}
+  ${k(d.views_total,"Görüntülenme (ölçülen)")}${k(d.reactions_total,"Tepki (ölçülen)")}${k(d.replies_total,"Yanıt (ölçülen)")}${k(d.spent_tl+" TL","Harcama (limit 0 TL)","var(--ok)")}</div>
+  <p class="muted" style="margin-top:8px">Son güncelleme: ${new Date().toLocaleTimeString("tr-TR")} · sayfa her dakika kendini yeniler</p>
+  <h2>Canlı akış <span class="muted" style="font-size:12px;font-weight:400">· Ajan ne yapıyor, ne oldu</span></h2><div class="card feed" id="feed">${window._ACT?feedHtml(window._ACT):'<p class="muted">Yükleniyor…</p>'}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+  <div><h2>Son olaylar</h2><table><tr><th>Zaman</th><th>Olay</th></tr>${nots.slice(0,8).map(x=>`<tr><td style="white-space:nowrap">${fmt(x.created_at)}</td><td>${{security:'<span class="pill p-bad">güvenlik</span> ',failure:'<span class="pill p-bad">hata</span> ',approval:'<span class="pill p-warn">onay</span> ',report:'<span class="pill p-ok">rapor</span> '}[x.level]||""}${esc(x.message)}</td></tr>`).join("")||'<tr><td colspan=2 class="muted">Henüz olay yok</td></tr>'}</table></div>
+  <div><h2>Sıradaki paylaşımlar</h2><table><tr><th>Zaman</th><th>Grup</th><th>Durum</th></tr>${cal.filter(x=>["scheduled","approved"].includes(x.status)).slice(0,8).map(x=>`<tr><td style="white-space:nowrap">${fmt(x.scheduled_for)}</td><td>${esc(x.group_name)} <small class="muted">${x.platform}</small></td><td>${pill(x.status)}</td></tr>`).join("")||'<tr><td colspan=3 class="muted">Sırada paylaşım yok</td></tr>'}</table></div>
+  </div>
+  <h2>Görev geçmişi</h2><table><tr><th>Başlangıç</th><th>Görev</th><th>Sonuç</th><th>Ayrıntı</th></tr>${runs.slice(0,10).map(r=>`<tr><td style="white-space:nowrap">${fmt(r.started_at)}</td><td>${{discovery:"Keşif",analysis:"Analiz + metin",queue:"Paylaşım kuyruğu",engagement:"Etkileşim",report:"Rapor"}[r.job]||r.job}</td><td>${r.status==="ok"?'<span class="pill p-ok">tamam</span>':r.status==="error"?'<span class="pill p-bad">hata</span>':'<span class="pill p-warn">çalışıyor</span>'}</td><td><small class="muted">${esc((r.detail||"").slice(0,160))}</small></td></tr>`).join("")||'<tr><td colspan=4 class="muted">Henüz çalışmadı</td></tr>'}</table>
+  <h2>Platformlar</h2><table><tr><th>Platform</th><th>Grup</th><th>Bağlantı</th><th>Otomatik paylaşım</th><th>Not</th></tr>${Object.entries(d.adapters).map(([n,a])=>`<tr><td>${n}</td><td>${d.by_platform[n]||0}</td><td>${a.configured?'<span class="pill p-ok">hazır</span>':'<span class="pill p-mut">bağlı değil</span>'}</td><td>${a.auto_post?"destekleniyor":"yok → manuel kuyruk"}</td><td class="muted">${esc(a.manual_reason)}</td></tr>`).join("")}</table>
+  ${d.agent?`<h2>Yapay zekâ ajanı</h2><table><tr><th>Durum</th><th>Bugünkü çağrı</th><th>Not</th></tr><tr><td>${d.agent.enabled?(d.agent.ready?'<span class="pill p-ok">çalışıyor</span>':'<span class="pill p-warn">beklemede</span>'):'<span class="pill p-mut">kapalı</span>'}</td><td>${d.agent.calls_today} / ${d.agent.call_limit}</td><td class="muted">${esc(d.agent.problem||"Metin, analiz, medya seçimi ve rapor yapay zekâdan geliyor")}</td></tr></table>`:""}
+  <h2>Zamanlanmış görevler</h2><table><tr><th>Görev</th><th>Sonraki çalışma</th><th>Son çalışma</th><th></th></tr>${["discovery","analysis","queue","engagement","report"].map(j=>{const n=d.jobs.find(x=>x.id===j),l=d.last_runs.find(x=>x.job===j);return`<tr><td>${{discovery:"Topluluk keşfi",analysis:"Analiz + metin üretimi",queue:"Paylaşım kuyruğu",engagement:"Etkileşim takibi",report:"Günlük rapor"}[j]}</td><td>${fmt(n&&n.next_run)}</td><td>${l?`${fmt(l.started_at)} · ${l.status==="ok"?'<span class="pill p-ok">tamam</span>':l.status==="error"?'<span class="pill p-bad">hata</span>':'<span class="pill p-warn">çalışıyor</span>'}<br><small class="muted">${esc(lastSummary(j,l))}</small>`:"—"}</td><td><button class="b" onclick="runJob('${j}')">Şimdi çalıştır</button></td></tr>`}).join("")}</table>`},
+async approvals(){const all=await api("/api/posts?status=pending_approval,approved,scheduled,blocked,failed");window._ETA=await api("/api/posts/eta").catch(()=>({}));
+  if(!all.length)return`<p class="muted">Onay bekleyen gönderi yok.</p>`;const pk=platPick(all),ps=pk.list;
+  ps.sort((a,b)=>(a.status!=="pending_approval")-(b.status!=="pending_approval"));
+  const wait=ps.filter(p=>p.status==="pending_approval"),rest=ps.filter(p=>p.status!=="pending_approval");const ord={publishing:0,approved:1,scheduled:2,failed:3,blocked:4};rest.sort((a,b)=>(ord[a.status]??9)-(ord[b.status]??9));
+  return pk.bar+`<p class="muted">Gönderiler burada onayınızı bekler. Sessiz kalmak onay sayılmaz; metin veya görsel değişince onay düşer.</p>`
+   +(wait.length?`<h2>Onayınızı bekleyenler (${wait.length})</h2>`+wait.map(postCard).join(""):"")
+   +(rest.length?`<h2>Onayladıklarınız ve sıradakiler (${rest.length})</h2>`+rest.map(postCard).join(""):"")},
+async manual(){const all=await api("/api/posts?status=manual_queue");
+  if(!all.length)return`<p class="muted">Manuel kuyruk boş.</p>`;const pk=platPick(all),ps=pk.list;
+  return pk.bar+`<div class="warnbox">Bu platformlarda otomatik grup paylaşımına izin veren resmî bir yol yok (ya da hesap grupta değil). Metni kopyalayıp kendiniz paylaşın, sonra “Elle paylaştım” ile kaydedin.</div>`+ps.map(postCard).join("")},
+async groups(){const gs=await api("/api/groups"+(window._gq||""));
+  return`<div class="row" style="margin-bottom:10px"><select id="gcat" onchange="filterGroups()"><option value="">Tüm kategoriler</option><option>A</option><option>B</option><option>C</option></select>
+  <select id="gplat" onchange="filterGroups()"><option value="">Tüm platformlar</option>${Object.keys(S.platforms).map(p=>`<option>${p}</option>`).join("")}</select>
+  <input id="gq" placeholder="Ara" onchange="filterGroups()"><div class="spacer"></div><button class="b" onclick="importCsv()">topluluklar.csv içe aktar</button><button class="b pri" onclick="addGroup()">+ Grup ekle</button></div>
+  <table><tr><th>Grup</th><th>Platform</th><th>Üye</th><th>Kitle / dil</th><th>Resmî</th><th>Puan</th><th>Kat.</th><th>Durum / gerekçe</th><th></th></tr>${gs.map(g=>`<tr><td style="min-width:260px"><b>${esc(g.name)}</b><br><a style="word-break:break-all;font-size:12.5px" href="${esc(g.url)}" target="_blank">${esc(g.url)}</a>${g.notes?`<br><small class="muted">${esc(g.notes)}</small>`:""}</td><td>${g.platform}</td><td>${g.members??"?"}</td><td>${esc(g.audience||"?")} · ${esc(g.language||"?")}</td><td>${esc(g.official_status)}</td><td>${g.score??"—"}</td><td>${cat(g.category)}</td><td style="min-width:220px">${esc(g.status)}<br><small class="muted">${esc(g.reason)}</small></td>
+  <td style="min-width:170px"><div style="display:flex;flex-direction:column;gap:6px"><button class="b" onclick="draftFor(${g.id})">Metin hazırla</button><select onchange="setCat(${g.id},this.value)"><option value="">Kategori…</option><option>A</option><option>B</option><option>C</option></select>${g.blacklisted?'<span class="pill p-bad">kara liste</span>':`<button class="b dan" onclick="bl(${g.id})">Kara liste</button>`}</div></td></tr>`).join("")}</table>`},
+async calendar(){const ev=await api("/api/calendar?days=7");const days=[];const now=new Date();now.setHours(0,0,0,0);
+  for(let i=-6;i<=14;i++){const d=new Date(now);d.setDate(d.getDate()+i);days.push(d)}
+  return`<p class="muted">Son 7 gün ve önümüzdeki 14 gün.</p><div class="cal">${days.map(d=>{const e=ev.filter(x=>{const t=new Date(x.published_at||x.scheduled_for);return t.toDateString()===d.toDateString()});
+  return`<div class="d" style="${d.getTime()===now.getTime()?"border-color:var(--acc)":""}"><b>${d.toLocaleDateString("tr-TR",{weekday:"short",day:"numeric",month:"short"})}</b>${e.map(x=>`<div class="ev">${new Date(x.published_at||x.scheduled_for).toLocaleTimeString("tr-TR",{timeStyle:"short"})} ${esc(x.group_name)} ${pill(x.status)}</div>`).join("")}</div>`}).join("")}</div>`},
+async analytics(){const a=await api("/api/analytics");const tbl=(t,o)=>`<h2>${t}</h2><table><tr><th></th><th>Paylaşım</th><th>Ölçülen</th><th>Tepki</th><th>Yanıt</th></tr>${Object.entries(o).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.posts}</td><td>${v.measured}</td><td>${v.reactions}</td><td>${v.replies}</td></tr>`).join("")||'<tr><td colspan=5 class="muted">Veri yok</td></tr>'}</table>`;
+  return`<div class="warnbox">${esc(a.note)}</div>`+tbl("Platforma göre",a.by_platform)+tbl("Hedef kitleye göre",a.by_audience)+tbl("Dile göre",a.by_language)+
+  `<h2>Paylaşımlar</h2><table><tr><th>Grup</th><th>Tarih</th><th>Görüntülenme</th><th>Tepki</th><th>Yanıt</th><th>Şablon</th></tr>${a.posts.map(p=>`<tr><td>${esc(p.name)} <small>(${p.platform})</small>${p.post_url?` · <a href="${esc(p.post_url)}" target="_blank">gönderi</a>`:""}</td><td>${fmt(p.published_at)}</td><td>${p.views??"ölçülmedi"}</td><td>${p.reactions??"—"}</td><td>${p.replies??"—"}</td><td><small>${esc(p.template_key)}</small></td></tr>`).join("")||'<tr><td colspan=6 class="muted">Henüz yok</td></tr>'}</table>
+  <h2>Öğrenilen strateji</h2><pre class="card">${esc(JSON.stringify(a.strategy,null,2))}</pre><p class="muted">Sistem yalnızca metin şablonu ve saat tercihini öğrenir; onay, limit ve güvenlik ayarlarına erişimi yoktur.</p>`},
+async reports(){const r=await api("/api/reports");return(r.map(x=>`<div class="card" style="margin-bottom:12px"><pre style="white-space:pre-wrap;margin:0">${esc(x.text)}</pre></div>`).join("")||'<p class="muted">Henüz rapor yok.</p>')+`<button class="b" onclick="runJob('report')">Raporu şimdi oluştur</button>`},
+async notifs(){const n=await api("/api/notifications");post("/api/notifications/read");return`<table><tr><th>Zaman</th><th>Tür</th><th>Platform</th><th>Mesaj</th></tr>${n.map(x=>`<tr style="${x.read?"":"font-weight:600"}"><td>${fmt(x.created_at)}</td><td>${{security:'<span class="pill p-bad">güvenlik</span>',failure:'<span class="pill p-bad">hata</span>',approval:'<span class="pill p-warn">onay</span>',report:'<span class="pill p-ok">rapor</span>'}[x.level]||x.level}</td><td>${esc(x.platform||"")}</td><td>${esc(x.message)}</td></tr>`).join("")||'<tr><td colspan=4 class="muted">Bildirim yok</td></tr>'}</table>`},
+async settings(){const s=S;const chk=(k,v)=>`<input type="checkbox" data-k="${k}" ${v?"checked":""}>`;const num=(k,v,st=1)=>`<input type="number" step="${st}" data-k="${k}" value="${v}" style="width:110px">`;
+  return`<div class="card"><div class="set">
+  <label>Deneme modu (dry run): hiçbir şey gönderilmez</label><div>${chk("dry_run",s.dry_run)}</div>
+  <label>Otomatik paylaşım (yalnızca A grupları)</label><div>${chk("auto_post_enabled",s.auto_post_enabled)} <small class="muted">B grupları her zaman onayınızı bekler</small></div>
+  <label>Platformlar</label><div>${Object.entries(s.platforms).map(([p,c])=>`<div class="row" style="margin-bottom:4px"><b style="width:80px">${p}</b><label>${`<input type="checkbox" data-p="${p}" data-f="enabled" ${c.enabled?"checked":""}>`} açık</label><label><input type="checkbox" data-p="${p}" data-f="auto_post" ${c.auto_post?"checked":""}> otomatik paylaşım</label><label><input type="checkbox" data-p="${p}" data-f="discovery" ${c.discovery?"checked":""}> keşif</label>${"via_agent" in c?`<label style="color:var(--acc2)"><input type="checkbox" data-p="${p}" data-f="via_agent" ${c.via_agent?"checked":""}> Ajan + Chrome ile paylaş</label>`:""}</div>`).join("")}</div>
+  <label>Ajan + Chrome: paylaşan hesap adı<br><small>Boşsa Ajan gördüğü adı bildirir; yanlış hesaptan paylaşmayı önler</small></label><div>${Object.keys(s.browser_agent.identities).map(p=>`<div class="row" style="margin-bottom:4px"><b style="width:80px">${p}</b><input data-ident="${p}" value="${esc(s.browser_agent.identities[p])}" placeholder="ör. sayfa ya da profil adı" style="flex:1"></div>`).join("")}</div>
+  <label>Ajan zaman aşımı (dakika, 3–20)</label><div><input type="number" id="batimeout" value="${s.browser_agent.timeout_minutes}" style="width:110px"></div>
+  <label>Günlük paylaşım limiti (en fazla 10)</label><div>${num("daily_post_limit",s.daily_post_limit)}</div>
+  <label>İki paylaşım arası en az (saat)</label><div>${num("min_hours_between_posts",s.min_hours_between_posts,.25)}</div>
+  <label>Paylaşımda medya türü<br><small>Video çok büyükse diğer yöne, o da olmazsa görsele düşer</small></label><div>${Object.keys(s.media_format).map(p=>`<div class="row" style="margin-bottom:4px"><b style="width:80px">${p}</b><select data-mf="${p}"><option value="video_vertical" ${s.media_format[p]==="video_vertical"?"selected":""}>Dikey video (Reels 9:16)</option><option value="video_horizontal" ${s.media_format[p]==="video_horizontal"?"selected":""}>Yatay video (16:9)</option><option value="image" ${s.media_format[p]==="image"?"selected":""}>Görsel</option><option value="none" ${s.media_format[p]==="none"?"selected":""}>Medya yok</option></select></div>`).join("")}</div>
+  <label style="color:var(--acc2)">Yapay zekâ ajanı<br><small>Yapay zekâ aboneliğinizle çalışır; paylaşmaz, onay vermez, ayar değiştiremez. Her sonuç yine sizin onayınızdan geçer.</small></label><div><label><input type="checkbox" id="cai_on" ${s.ai_agent.enabled?"checked":""}> Yapay zekâ ajanını kullan</label><div class="row" style="flex-wrap:wrap;gap:10px;margin:6px 0"><label><input type="checkbox" data-cu="write" ${s.ai_agent.use_for.write?"checked":""}> metin yazsın</label> <label><input type="checkbox" data-cu="classify" ${s.ai_agent.use_for.classify?"checked":""}> grupları analiz etsin</label> <label><input type="checkbox" data-cu="media" ${s.ai_agent.use_for.media?"checked":""}> video/görsel seçsin</label> <label><input type="checkbox" data-cu="discover" ${s.ai_agent.use_for.discover?"checked":""}> yeni topluluk bulsun (Chrome'da, sadece okur)</label> <label><input type="checkbox" data-cu="daily_analysis" ${s.ai_agent.use_for.daily_analysis?"checked":""}> günlük analiz yazsın</label> </div>Günlük en çok çağrı <input type="number" id="cai_lim" value="${s.ai_agent.daily_call_limit}" min="0" max="100" style="width:70px"> &nbsp; Model <input id="cai_model" value="${esc(s.ai_agent.model)}" placeholder="boş = varsayılan (ör. sonnet)" style="width:200px"></div>
+  <label style="color:var(--acc2)">Gruplara otomatik katılım (ajan)<br><small>Onaylanan gönderinin grubunda üye değilseniz Ajan katılır. Üyelik sorularına yalnızca aşağıdaki doğru bilgilerle cevap verir; cevaplayamazsa katılmaz. Günde en çok 5.</small></label><div><label><input type="checkbox" id="aj_on" ${s.auto_join.enabled?"checked":""}> Ajan gruplara kendisi katılsın</label><div class="row" style="margin:6px 0">Günde en çok <input type="number" id="aj_max" value="${s.auto_join.daily_max}" min="0" max="5" style="width:60px"> grup · bekleyen istek <input type="number" id="aj_re" value="${s.auto_join.recheck_hours}" min="6" max="168" style="width:70px"> saatte bir kontrol</div><textarea id="aj_prof" rows="3" style="width:100%">${esc(s.auto_join.profile)}</textarea></div>
+  <label>Tarayıcıyla paylaşılan platformlar: sınırlar<br><small>Günde en çok 3, haftada en çok 12, iki paylaşım arası en az 2 saat; bunların üstü kabul edilmez</small></label><div>${Object.keys(s.platform_limits).map(p=>`<div class="row" style="margin-bottom:4px"><b style="width:80px">${p}</b>günde <input type="number" data-pl="${p}" data-lk="daily" value="${s.platform_limits[p].daily}" min="0" max="3" style="width:60px"> haftada <input type="number" data-pl="${p}" data-lk="weekly" value="${s.platform_limits[p].weekly}" min="0" max="12" style="width:60px"> ara <input type="number" step=".5" data-pl="${p}" data-lk="min_hours" value="${s.platform_limits[p].min_hours}" min="2" style="width:70px"> saat</div>`).join("")}</div>
+  <label>Aynı gruba tekrar paylaşım için (gün)</label><div>${num("cooldown_days",s.cooldown_days)}</div>
+  <label>Otomatik paylaşım için en düşük puan</label><div>${num("min_score_auto",s.min_score_auto)}</div>
+  <label>Keşif sıklığı (saat)</label><div>${num("discovery_interval_hours",s.discovery_interval_hours,.5)}</div>
+  <label>Keşifte arama sayısı (en fazla 6)</label><div>${num("discovery_queries_per_run",s.discovery_queries_per_run)}</div>
+  <label>Analiz sıklığı (saat)</label><div>${num("analysis_interval_hours",s.analysis_interval_hours,.25)}</div>
+  <label>Kuyruk kontrolü (saat)</label><div>${num("queue_interval_hours",s.queue_interval_hours,.25)}</div>
+  <label>Etkileşim takibi (saat)</label><div>${num("engagement_interval_hours",s.engagement_interval_hours,.5)}</div>
+  <label>Günlük rapor saati</label><div>${num("report_hour",s.report_hour)}</div>
+  <label>Çalışma saatleri</label><div class="row"><input id="wh1" value="${s.work_hours.start}" style="width:80px"> – <input id="wh2" value="${s.work_hours.end}" style="width:80px"></div>
+  <label>Diller</label><div><input id="langs" value="${s.languages.join(", ")}"></div>
+  <label>Hedef kitleler</label><div><input id="auds" style="width:100%" value="${s.audiences.join(", ")}"></div>
+  <label>Keşif kelimeleri (TR)</label><div><input id="kwtr" style="width:100%" value="${esc(s.discovery_keywords.tr.join(", "))}"></div>
+  <label>Keşif kelimeleri (EN)</label><div><input id="kwen" style="width:100%" value="${esc(s.discovery_keywords.en.join(", "))}"></div>
+  <label>Yasaklı kelimeler (metinde)</label><div><input id="banned" style="width:100%" value="${esc(s.banned_words.join(", "))}"></div>
+  <label>Kara liste kelimeleri (grup adı)</label><div><input id="blk" style="width:100%" value="${esc(s.blacklist_keywords.join(", "))}"></div>
+  <label>Kampanya cümlesi (TR / EN, isteğe bağlı)</label><div><input id="camptr" style="width:100%" value="${esc(s.campaign_text.tr)}"><input id="campen" style="width:100%;margin-top:4px" value="${esc(s.campaign_text.en)}"></div>
+  <label>Yapay zekâ</label><div class="row"><select id="llmp"><option value="template" ${s.llm.provider==="template"?"selected":""}>Şablon üretici (kurulum gerektirmez)</option><option value="ollama" ${s.llm.provider==="ollama"?"selected":""}>Ollama (yerel, ücretsiz)</option></select><input id="llmm" value="${esc(s.llm.model)}" placeholder="model"><input id="llmu" value="${esc(s.llm.ollama_url)}"></div>
+  <label>Telefon bildirimi (ntfy.sh konu adı, ücretsiz)</label><div><input id="ntfy" value="${esc(s.notifications.ntfy_topic)}" placeholder="boş = sadece panel"></div>
+  </div><p><button class="b pri" onclick="saveSettings()">Kaydet</button></p>
+  <p class="muted">Kodla sabit, panelden de değiştirilemeyen kurallar: bütçe 0 TL · B/resmî gruplar için açık onay · günlük en fazla 10 paylaşım · captcha/katılma yok · güvenlik uyarısında platform durur.</p></div>`}
+};
+function etaLine(p){const e=(window._ETA||{})[p.id];const head=p.status==="approved"?"⏳ <b>Onaylandı, sırada.</b>":"🗓 <b>Zamanlandı.</b>";
+  if(e&&e.eta){const d=new Date(e.eta),t=d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}),today=new Date().toDateString()===d.toDateString(),tom=new Date(Date.now()+864e5).toDateString()===d.toDateString();
+    return`${head} Tahmini paylaşım: <b style="font-size:15px">${today?"bugün":tom?"yarın":d.toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"})} ${t}</b> civarı.<br><small class="muted">Kuyruğun çalışma saati, çalışma saatleri (10:00–21:00), günlük sınır ve iki paylaşım arası süreye göre hesaplandı; Chrome/Facebook hazır değilse kayabilir.${p.error?" Son bekleme nedeni: "+esc(p.error)+".":""}</small>`}
+  if(e)return`${head} <b>Şu an saat verilemiyor:</b> ${esc(e.why)}.`;
+  return`${head} ${p.error?esc(p.error)+". ":""}Uygun olduğunda kendiliğinden paylaşılacak.`}
+function postCard(p){const img=p.media_path?(/\.(mp4|mov)$/i.test(p.media_path)?`<video class="thumb" src="/api/media/file?token=${encodeURIComponent(TOKEN)}&path=${encodeURIComponent(p.media_path)}" controls preload="none"></video>`:`<img class="thumb" src="/api/media/file?token=${encodeURIComponent(TOKEN)}&path=${encodeURIComponent(p.media_path)}">`):'<div class="muted">Görsel yok</div>';
+  const manual=p.status==="manual_queue";
+  return`<div class="card post" id="p${p.id}"><div><div class="row">${p.group_url?`<a href="${esc(p.group_url)}" target="_blank" rel="noopener" style="color:inherit"><b>${esc(p.group_name)}</b> ↗</a>`:`<b>${esc(p.group_name)}</b>`}${cat(p.category)}${pill(p.status)}<span class="pill p-mut">${esc(p.platform)}</span><span class="muted">resmî: ${esc(p.official_status)} · puan ${p.score??"?"} · üye ${p.members??"?"}</span></div>
+  <div class="glink">📍 Paylaşılacak yer: ${p.group_url?`<a href="${esc(p.group_url)}" target="_blank" rel="noopener">${esc(p.group_url)}</a>`:'<span class="muted">bağlantı yok</span>'}${p.post_url?` · <a href="${esc(p.post_url)}" target="_blank" rel="noopener">paylaşılan gönderiyi aç ↗</a>`:""}</div>
+  <div class="meta">${esc(p.group_reason)}${p.error?` · <span style="color:var(--bad)">${esc(p.error)}</span>`:""}${p.scheduled_for?` · zaman: ${fmt(p.scheduled_for)}`:""} · üretici: ${esc(p.generator)}</div>
+  ${p.status==="publishing"?`<div class="runbox">🔄 <b>Şu an paylaşılıyor.</b> Ajan Chrome'da çalışıyor; üstteki turuncu şeritten adımları izleyebilirsiniz.</div>`:(p.status==="approved"||p.status==="scheduled")?`<div class="qbox">${etaLine(p)}</div>`:""}
+  <pre id="t${p.id}">${esc(p.text)}</pre>
+  <div class="row">${manual?`<button class="b pri" onclick="copyText(${p.id})">Metni kopyala</button><a class="b" href="${esc(p.group_url)}" target="_blank" style="text-decoration:none;color:inherit">Grubu aç</a><button class="b" onclick="manualDone(${p.id})">Elle paylaştım</button>${/kurallar/i.test(p.error||"")?`<button class="b" style="border-color:var(--warn,#e0a030)" onclick="overrideRules(${p.group_id},'${esc(p.group_name).replace(/'/g,"")}')">Kurala rağmen paylaş</button>`:""}${S.platforms[p.platform]&&S.platforms[p.platform].via_agent?`<button class="b pri" onclick="approve(${p.id})">Ajan ile paylaş</button>`:""}`:
+  `<button class="b pri" onclick="approve(${p.id})">Onayla ve paylaş</button>${p.group_url?`<a class="b" href="${esc(p.group_url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Grubu aç ↗</a>`:""}`}
+  <button class="b" onclick="editText(${p.id})">Metni düzenle</button><button class="b" onclick="pickMedia(${p.id})">Video/görsel değiştir</button><button class="b" onclick="regen(${p.id})">Yeniden oluştur</button>
+  <button class="b" onclick="sched(${p.id})">İleri tarihe zamanla</button><button class="b dan" onclick="rej(${p.id})">Reddet</button><button class="b dan" onclick="blp(${p.id})">Kara listeye al</button></div></div><div>${img}<div class="muted" style="font-size:12px;margin-top:4px">${esc((p.media_path||"").split(/[\\/]/).pop())}</div></div></div>`}
+async function approve(id){if(!confirm("Bu metin ve görsel, bu gruba paylaşılmak üzere onaylansın mı?\n(Ajan + Chrome açık olan platformlarda paylaşımı Ajan sizin Chrome'unuzda yapar.)"))return;const r=await post(`/api/posts/${id}/approve`,{publish_now:true});
+  const pb=r.publish||{};toast(pb.status==="dry_run"?"✅ Onaylandı · deneme modunda olduğu için gönderilmedi":pb.status==="published"?"✅ Paylaşıldı":pb.status==="manual_queue"?"✋ Onaylandı · manuel kuyruğa alındı: "+(pb.error||""):pb.status==="bekliyor"&&/Ajan/.test(pb.reason||"")?"🔄 Onaylandı · Ajan şimdi paylaşıyor, üstteki turuncu şeritten adım adım izleyebilirsiniz":"⏳ Onaylandı · sırada bekliyor: "+(pb.reason||pb.error||""),9000);render();liveTick()}
+async function editText(id){const el=$("#t"+id);const ta=document.createElement("textarea");ta.value=el.textContent;el.replaceWith(ta);const b=document.createElement("button");b.className="b pri";b.textContent="Kaydet";ta.after(b);
+  b.onclick=async()=>{const r=await post(`/api/posts/${id}/edit`,{text:ta.value});toast(r.warnings.length?"Kaydedildi · uyarı: "+r.warnings.join("; "):"Kaydedildi (onay sıfırlandı)");render()}}
+async function pickMedia(id){const m=await api("/api/media");const list=m.map((x,i)=>`${i}: ${x.name} (${x.kind==="video"?(x.orientation==="vertical"?"dikey video":x.orientation==="horizontal"?"yatay video":"video"):"görsel"}, ${x.lang||"?"}, ${(x.bytes/1048576).toFixed(1)} MB)`).join("\n");const i=prompt("Dosya numarası (boş = görsel yok):\n"+list);if(i===null)return;
+  await post(`/api/posts/${id}/media`,{media_path:i===""?null:m[+i].path});toast("Video/görsel değişti (onay sıfırlandı)");render()}
+async function overrideRules(gid,name){if(!confirm(`"${name}" grubunun kuralları tanıtımı yasaklıyor.\n\nYine de paylaşılsın mı? Yönetici gönderiyi silebilir, hesabı gruptan atabilir ya da şikâyet edebilir; bu riski siz üstlenirsiniz. Karar yalnızca bu grup için geçerli.`))return;
+  const r=await post(`/api/groups/${gid}/rules_override`,{on:true});toast(r.requeued?`Sıraya alındı (${r.requeued} gönderi)`:"Bu grup için kural engeli kaldırıldı");render()}
+async function regen(id){await post(`/api/posts/${id}/regenerate`);toast("Yeni metin oluşturuldu");render()}
+async function sched(id){const v=prompt("Tarih ve saat (YYYY-AA-GG SS:DD)",new Date(Date.now()+864e5).toISOString().slice(0,10)+" 11:00");if(!v)return;const d=new Date(v.replace(" ","T"));if(isNaN(d)){toast("Tarih okunamadı");return}
+  await post(`/api/posts/${id}/schedule`,{scheduled_for:d.toISOString()});toast("Zamanlandı: "+d.toLocaleString("tr-TR"));render()}
+async function rej(id){const n=prompt("Reddetme notu (isteğe bağlı)");if(n===null)return;await post(`/api/posts/${id}/reject`,{note:n});toast("Reddedildi");render()}
+async function blp(id){if(!confirm("Grup kara listeye alınsın mı? Bir daha paylaşım hazırlanmaz."))return;await post(`/api/posts/${id}/blacklist`,{note:"panelden kara liste"});toast("Kara listeye alındı");render()}
+async function copyText(id){const t=$("#t"+id).textContent;try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}toast("📋 Metin kopyalandı")}
+async function manualDone(id){const u=prompt("Gönderinin linki (isteğe bağlı)");if(u===null)return;await post(`/api/posts/${id}/manual_done`,{post_url:u||null});toast("Paylaşıldı olarak kaydedildi");render()}
+async function resume(p){await post(`/api/platforms/${p}/resume`);toast(p+" yeniden başlatıldı");render()}
+const JOBNAME={discovery:"Topluluk keşfi",analysis:"Analiz + metin üretimi",queue:"Paylaşım kuyruğu",engagement:"Etkileşim takibi",report:"Günlük rapor"};
+function jobSummary(j,r){if(!r)return"";if(r.error)return"⚠️ Hata: "+r.error;if(r.skipped)return"⏸ Atlandı: "+r.skipped;
+  if(j==="discovery")return r.found?`🔎 ${r.found} topluluk bulundu, ${r.new} tanesi yeni`+(r.errors&&r.errors.length?` · sorun: ${r.errors[0]}`:""):`🔎 Yeni topluluk bulunamadı`+(DASH&&DASH.adapters&&DASH.adapters.telegram&&!DASH.adapters.telegram.configured?" (Telegram bağlı değil; arama Telegram'da yapılıyor)":"")+(r.errors&&r.errors.length?` · sorun: ${r.errors[0]}`:"");
+  if(j==="analysis")return`🧠 ${r.analyzed} grup analiz edildi, ${r.posts_created} yeni metin hazırlandı`+(r.posts_created?" (Onay merkezine bakın)":"")+((r.errors||[]).length+(r.content_errors||[]).length?` · ${(r.errors||[]).length+(r.content_errors||[]).length} sorun`:"");
+  if(j==="queue"){const p=[];if(r.published)p.push(`${r.published} paylaşıldı`);if(r.dry_run)p.push(`${r.dry_run} deneme`);if(r.deferred)p.push(`${r.deferred} sırada bekliyor (limit/aralık/saat)`);if(r.manual)p.push(`${r.manual} manuel kuyruğa alındı`);if(r.blocked)p.push(`${r.blocked} engellendi`);if(r.failed)p.push(`${r.failed} başarısız`);return"📤 "+(p.join(", ")||"Sırada paylaşılacak gönderi yok")}
+  if(j==="engagement")return`📊 ${r.engagement_updated} gönderinin etkileşimi güncellendi`+(r.links_found?`, ${r.links_found} bağlantı bulundu`:"")+(r.links_pending?`, ${r.links_pending} gönderi hâlâ yönetici onayında`:"");
+  if(j==="report")return"📝 Günlük rapor hazırlandı (Raporlar sekmesinde)";return JSON.stringify(r).slice(0,200)}
+function lastSummary(j,l){if(l.status==="error")return"Hata: "+(l.detail||"").split("\n").filter(Boolean).slice(-1)[0];try{return jobSummary(j,JSON.parse(l.detail||"{}"))}catch(e){return""}}
+async function runJob(j){const b=event&&event.target;if(b){b.disabled=true;b.textContent="Çalışıyor…"}toast(`⏳ ${JOBNAME[j]} çalışıyor…`,60000);
+  try{const r=await post(`/api/jobs/${j}/run`);window._JOBRES=window._JOBRES||{};window._JOBRES[j]={r,at:new Date()};toast(`${JOBNAME[j]}: ${jobSummary(j,r)}`,12000)}catch(e){toast(`⚠️ ${JOBNAME[j]} çalışmadı: ${e.message}`,12000)}render()}
+function filterGroups(){const p=new URLSearchParams();[["category","#gcat"],["platform","#gplat"],["q","#gq"]].forEach(([k,s])=>{const v=$(s).value;if(v)p.set(k,v)});window._gq="?"+p;render().then(()=>{const q=new URLSearchParams(window._gq);$("#gcat").value=q.get("category")||"";$("#gplat").value=q.get("platform")||"";$("#gq").value=q.get("q")||""})}
+async function addLink(id){const u=prompt("Gönderinin bağlantısını yapıştırın (https://…):");if(!u)return;await post(`/api/posts/${id}/link`,{url:u.trim()});toast("Bağlantı kaydedildi");render()}
+async function checkLinks(){toast("Ajan bağlantıları kontrol ediyor…");const r=await post("/api/links/check");toast(`Bulunan: ${r.links_found}, onay bekleyen: ${r.links_pending}`);render()}
+async function draftFor(id){await post(`/api/groups/${id}/draft`);toast("Metin hazırlandı: Onay merkezi veya manuel kuyrukta");if(TAB==="ready")render()}
+async function setCat(id,c){if(!c)return;await api(`/api/groups/${id}`,{method:"PATCH",body:JSON.stringify({category:c})});toast("Kategori: "+c);render()}
+async function bl(id){if(!confirm("Kara listeye alınsın mı?"))return;await api(`/api/groups/${id}`,{method:"PATCH",body:JSON.stringify({blacklisted:true})});render()}
+async function importCsv(){toast("İçe aktarılıyor…");const r=await post("/api/import_csv");toast(`Eklendi: ${r.added}, atlandı: ${r.skipped}`);render()}
+async function addGroup(){const platform=prompt("Platform (telegram, facebook, linkedin, discord, reddit)","telegram");if(!platform)return;const url=prompt("Grup linki");if(!url)return;const name=prompt("Grup adı");if(!name)return;
+  const members=prompt("Üye sayısı (bilmiyorsanız boş)");const rules=prompt("Grup kuralları / açıklama (varsa yapıştırın)");
+  await post("/api/groups",{platform,url,name,members:members?+members:null,rules_text:rules||null,description:rules||null});toast("Grup eklendi ve analiz edildi");render()}
+async function saveSettings(){const ch={};document.querySelectorAll("[data-k]").forEach(e=>{ch[e.dataset.k]=e.type==="checkbox"?e.checked:(e.step&&e.step!=="1"?parseFloat(e.value):parseInt(e.value))});
+  const pl=JSON.parse(JSON.stringify(S.platforms));document.querySelectorAll("[data-p]").forEach(e=>pl[e.dataset.p][e.dataset.f]=e.checked);ch.platforms=pl;const lim={};document.querySelectorAll("[data-pl]").forEach(e=>{lim[e.dataset.pl]=lim[e.dataset.pl]||{};lim[e.dataset.pl][e.dataset.lk]=e.dataset.lk==="min_hours"?parseFloat(e.value):parseInt(e.value)});ch.platform_limits=lim;ch.auto_join={enabled:$("#aj_on").checked,daily_max:parseInt($("#aj_max").value),recheck_hours:parseFloat($("#aj_re").value),profile:$("#aj_prof").value.trim()};const mf={};document.querySelectorAll("[data-mf]").forEach(e=>mf[e.dataset.mf]=e.value);ch.media_format=mf;const cu={};document.querySelectorAll("[data-cu]").forEach(e=>cu[e.dataset.cu]=e.checked);ch.ai_agent={...S.ai_agent,enabled:$("#cai_on").checked,daily_call_limit:parseInt($("#cai_lim").value),model:$("#cai_model").value.trim(),use_for:cu};const ids={};document.querySelectorAll("[data-ident]").forEach(e=>ids[e.dataset.ident]=e.value.trim());ch.browser_agent={...S.browser_agent,identities:ids,timeout_minutes:parseInt($("#batimeout").value)};const turnedOn=Object.keys(pl).filter(k=>pl[k].via_agent&&!S.platforms[k].via_agent);if(turnedOn.length&&!confirm("Ajan + Chrome açılıyor ("+turnedOn.join(", ")+"). Onayladığınız her paylaşımı Ajan, Chrome'da sizin hesabınızla yapacak. Bu platformların kuralları kişisel hesapla otomasyonu kısıtlayabilir; hesap kısıtlanma riski size aittir. Devam edilsin mi?"))return;
+  const L=s=>$(s).value.split(",").map(x=>x.trim()).filter(Boolean);
+  ch.work_hours={start:$("#wh1").value.trim(),end:$("#wh2").value.trim()};ch.languages=L("#langs");ch.audiences=L("#auds");ch.discovery_keywords={tr:L("#kwtr"),en:L("#kwen")};
+  ch.banned_words=L("#banned");ch.blacklist_keywords=L("#blk");ch.campaign_text={tr:$("#camptr").value.trim(),en:$("#campen").value.trim()};
+  ch.llm={provider:$("#llmp").value,model:$("#llmm").value.trim(),ollama_url:$("#llmu").value.trim()};ch.notifications={...S.notifications,ntfy_topic:$("#ntfy").value.trim()};
+  if(!ch.dry_run&&S.dry_run&&!confirm("Deneme modu kapatılıyor: onaylı gönderiler GERÇEKTEN paylaşılacak. Emin misiniz?"))return;
+  await api("/api/settings",{method:"PUT",body:JSON.stringify(ch)});toast("Ayarlar kaydedildi");render()}
+(function(){const m=location.hash.match(/^#giris=(.+)$/);if(m){TOKEN=decodeURIComponent(m[1]);localStorage.setItem("kpo_token",TOKEN);TAB="dash";history.replaceState(null,"",location.pathname+"#dash")}})();
+const ICON={success:"✅",pending_review:"🕓",waiting:"⏳",manual:"✋",error:"⚠️"};
+const KIND={publish:"Paylaşım",join:"Katılım",link:"Bağlantı",wait:"Sırada"};
+let LIVE={ids:new Set(),timer:null};
+function ago(t){const s=Math.max(0,Math.round((Date.now()-new Date(t))/1000));return s<60?s+" sn":Math.floor(s/60)+" dk "+(s%60)+" sn"}
+async function liveTick(){clearTimeout(LIVE.timer);let a=null;try{if(TOKEN&&$("#app").style.display!=="none")a=await api("/api/activity")}catch(e){}
+  if(a){const run=a.running;const el=$("#live");
+    if(run.length){const r=run[run.length-1];el.style.display="flex";$("#livetxt").innerHTML=`Ajan ${r.kind==="link"?"bağlantı arıyor":"paylaşıyor"}: <b>${esc(r.group_name||"")}</b> · ${esc(r.step||"")} · ${ago(r.started_at)}`}else el.style.display="none";
+    const now=new Set(run.map(r=>r.id));
+    for(const id of LIVE.ids){if(!now.has(id)){const f=a.recent.find(x=>x.id===id);if(f){toast(`${ICON[f.outcome]||"•"} ${f.group_name}: ${f.message||f.outcome}`,9000);if(["dash","approvals","published","manual","ready"].includes(TAB))render()}}}
+    LIVE.ids=now;window._ACT=a;if(TAB==="dash"){const fd=$("#feed");if(fd)fd.innerHTML=feedHtml(a)}}
+  LIVE.timer=setTimeout(liveTick,(a&&a.running.length)?2500:12000)}
+function feedHtml(a){const items=[...a.running.map(r=>({...r,live:1})),...a.recent];
+  return items.length?items.slice(0,15).map(r=>`<div class="it"><span class="ic">${r.live?'<span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);animation:pulse 1.4s infinite"></span>':(ICON[r.outcome]||"•")}</span><div><b>${esc(r.group_name||"")}</b> <span class="pill p-mut">${esc(r.platform||"")}</span> <span class="muted">${KIND[r.kind]||r.kind}</span><br><span ${r.live?'style="color:var(--acc2)"':'class="muted"'}>${esc(r.live?(r.step||"")+" · "+ago(r.started_at):(r.message||""))}</span>${r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--acc2)">gönderiyi aç ↗</a>`:""}</div><span class="tm">${fmt(r.finished_at||r.started_at)}</span></div>`).join(""):'<p class="muted">Henüz bir paylaşım hareketi yok. Onayladığınız gönderiler burada adım adım görünür.</p>'}
+setTimeout(liveTick,1500);
+setInterval(()=>{if(TAB==="dash"&&!document.hidden&&$("#app").style.display!=="none")render()},60000);
+addEventListener("hashchange",()=>{const t=location.hash.slice(1);if(t&&t!==TAB&&VIEWS[t])go(t)});
+TOKEN?boot():showLogin();
+</script>
+</body>
+</html>
