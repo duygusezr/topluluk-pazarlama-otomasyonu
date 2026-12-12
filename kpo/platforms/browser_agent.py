@@ -28,6 +28,17 @@ from .manual import Discord, Facebook, LinkedIn, Reddit
 
 RESULT_RE = re.compile(r"KPO_RESULT\s*(\{.*\})")
 USAGE_LIMIT_WORDS = ("usage limit", "limit reached", "hit your limit", "rate limit", "out of extra usage")
+# the AI CLI could not sign in (e.g. its token expired and is being renewed): nothing was done on the platform
+AUTH_ERROR_WORDS = ("failed to authenticate", "access token has expired", "re-authenticate", "not logged in",
+                    "invalid api key", "please run /login")
+AUTH_PAUSE_SECONDS = 15 * 60
+
+
+def _auth_check(text: str) -> None:
+    if any(w in text.casefold() for w in AUTH_ERROR_WORDS) and "KPO_RESULT" not in text:
+        raise RateLimited(AUTH_PAUSE_SECONDS, "Yapay zekâ aracının oturumu açılamadı (oturum süresi dolmuş olabilir); "
+                          "gönderi sırada kaldı, 15 dakika sonra yeniden denenecek. Sürerse yapay zekâ "
+                          "aracında yeniden giriş yapın.")
 ALLOWED = [CHROME_TOOLS, "ToolSearch"]
 DISALLOWED = ["Bash", "PowerShell", "Edit", "Write", "NotebookEdit", "WebFetch", "WebSearch", "Agent", "Task",
               "Workflow"]
@@ -358,6 +369,7 @@ def _result_json(proc: subprocess.CompletedProcess) -> dict:
     except json.JSONDecodeError:
         data = {"result": out}
     text = str(data.get("result") or "") + "\n" + (proc.stderr or "")
+    _auth_check(text)
     if any(w in text.casefold() for w in USAGE_LIMIT_WORDS) and "KPO_RESULT" not in text:
         raise RateLimited(3600, "Yapay zekâ kullanım limiti doldu: 1 saat duraklatıldı (ücretli kullanıma geçilmez).")
     matches = RESULT_RE.findall(text)
@@ -373,6 +385,7 @@ def parse_result(proc: subprocess.CompletedProcess) -> PublishResult:
     except json.JSONDecodeError:
         data = {"result": out}
     text = str(data.get("result") or "") + "\n" + (proc.stderr or "")
+    _auth_check(text)
     low = text.casefold()
     if any(w in low for w in USAGE_LIMIT_WORDS) and "KPO_RESULT" not in text:
         raise RateLimited(3600, "Yapay zekâ kullanım limiti doldu: paylaşım 1 saat duraklatıldı (ücretli kullanıma geçilmez).")

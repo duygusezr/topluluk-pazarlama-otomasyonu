@@ -402,3 +402,16 @@ def test_rules_override_prompt_and_guard():
     assert OVERRIDE in PROMPT.format(**base, override=OVERRIDE + "\n")
     assert OVERRIDE in JOIN_PROMPT.format(platform_name="Facebook", url="u", name="G", profile="p", identity="Engin",
                                           override=OVERRIDE + "\n")
+
+
+
+def test_expired_sign_in_keeps_the_post_waiting(env, monkeypatch):
+    monkeypatch.delenv(PAID_KEY_ENV, raising=False)
+    ctx, _, _, tmp = env
+    out = json.dumps({"type": "result", "is_error": True,
+                      "result": "Failed to authenticate. API Error: 401 OAuth access token has expired."})
+    pid, _ = setup(ctx, tmp, Runner(stdout=out))
+    panel_approve(ctx, pid)
+    assert pipeline.publish_post(ctx, pid)["status"] == "approved"  # back in line, not failed
+    with ctx.db.read() as c:
+        assert c.execute("SELECT paused_until FROM platform_state WHERE platform='facebook'").fetchone()[0]
